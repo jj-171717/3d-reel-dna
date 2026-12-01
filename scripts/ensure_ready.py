@@ -6,7 +6,7 @@ Installs, if missing:
     If blender.org is blocked (cloud sandboxes, CI), it falls back to the `bpy` 4.5 wheel from
     PyPI in ~/.local/bpy-venv with a `blender` launcher (scripts/bpy_blender.py): same renders.
   * MPFB realistic humans + CC0 MakeHuman packs + Poly Haven assets  (setup_realism.py)
-  * Chatterbox realistic voices + Kokoro voice samples               (setup_voices.py)
+  * OpenVoice realistic voices + Kokoro voice samples + earshot      (setup_voices.py)
 Then prints a READY / NOT READY summary.
 
 Usage: python3 ensure_ready.py
@@ -101,10 +101,13 @@ def install_bpy_blender():
     return _link_blender(launcher)
 
 
-def chatterbox_ok():
+def voices_ok():
+    """-> (engine name or None, earshot installed?)"""
     sys.path.insert(0, HERE)
-    from tts import chatterbox_python
-    return chatterbox_python() is not None
+    from tts import openvoice_python, chatterbox_python
+    import hear
+    eng = "OpenVoice" if openvoice_python() else ("Chatterbox" if chatterbox_python() else None)
+    return eng, bool(hear.earshot_exe())
 
 
 def main():
@@ -112,16 +115,19 @@ def main():
     if blender:
         os.environ["BLENDER"] = blender
         subprocess.run([sys.executable, os.path.join(HERE, "setup_realism.py"), "--blender", blender], check=False)
-    if not chatterbox_ok():
+    eng, ears = voices_ok()
+    if eng != "OpenVoice" or not ears:
         subprocess.run([sys.executable, os.path.join(HERE, "setup_voices.py")], check=False)
     subprocess.run([sys.executable, os.path.join(HERE, "voices.py"), "get", "kokoro"], check=False)
-    ok_b, ok_v = bool(have_blender()), chatterbox_ok()
+    ok_b = bool(have_blender())
+    eng, ears = voices_ok()
     print("\n=== 3D-reel-DNA ===")
     print(f"  realistic 3D (Blender + MPFB): {'READY' if ok_b else 'NOT READY'}  {blender or ''}")
-    print(f"  realistic voices (Chatterbox): {'READY' if ok_v else 'NOT READY'}")
+    print(f"  realistic voices: {'READY (' + eng + ')' if eng else 'NOT READY'}")
+    print(f"  earshot (hear.py): {'READY' if ears else 'NOT READY (hear.py falls back to measurements)'}")
     if blender:
         print(f"  tip: export BLENDER={blender}")
-    sys.exit(0 if ok_b and ok_v else 1)
+    sys.exit(0 if ok_b and eng else 1)
 
 
 if __name__ == "__main__":

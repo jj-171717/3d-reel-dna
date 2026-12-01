@@ -2,8 +2,10 @@
 """Final mix: voice + ducked music + scene sound effects, muxed onto the rendered video.
 
 Sound effects come from the storyboard: each scene may have
-  "sfx": ["whoosh", {"name": "pop", "at": 0.8, "gain": 0.7}]
-("at" is seconds from the scene start). With "auto_sfx": true at the top level, transitions
+  "sfx": ["whoosh", {"name": "pop", "at": 0.8, "gain": 0.7},
+          {"earshot": "a heavy metal gear clunk", "at": 1.2},      # made by earshot (hear.py sfx)
+          {"file": "rain.wav", "at": 0, "gain": 0.5}]               # a file, e.g. from openverse.py
+("at" is seconds from the scene start; "file" paths are relative to the storyboard). With "auto_sfx": true at the top level, transitions
 and pop-in text get matching effects automatically.
 
 Usage:
@@ -47,7 +49,8 @@ def sfx_events(sb):
         for item in sc.get("sfx", []):
             if isinstance(item, str):
                 item = {"name": item}
-            ev.append((t + float(item.get("at", 0)), item["name"], float(item.get("gain", 1.0))))
+            key = item.get("name") or (("file", item["file"]) if item.get("file") else ("earshot", item.get("earshot")))
+            ev.append((t + float(item.get("at", 0)), key, float(item.get("gain", 1.0))))
         if auto:
             tr = sc.get("transition", "cut")
             auto_map = {"whip": "whoosh", "zoom": "impact", "flash": "camera_shutter"}
@@ -60,6 +63,34 @@ def sfx_events(sb):
                     ev.append((t + a.get("start", 0), "drumroll", 0.5))
         t += float(sc.get("dur", 2.0))
     return ev
+
+
+def load_sfx(key, base):
+    """A built-in effect name, ("file", path) or ("earshot", description) -> mono clip or None."""
+    if isinstance(key, tuple) and key[0] == "file":
+        p = key[1] if os.path.isabs(key[1]) else os.path.join(base, key[1])
+        x = read_audio(p)
+        if not len(x):
+            print(f"  sfx file not found or unreadable: {p}")
+            return None
+        return x / (np.max(np.abs(x)) or 1) * 0.9
+    if isinstance(key, tuple) and key[0] == "earshot":
+        import hashlib
+        import hear
+        exe = hear.earshot_exe()
+        if not exe or not key[1]:
+            print(f"  earshot not installed, skipping sfx '{key[1]}' (python scripts/setup_voices.py)")
+            return None
+        d = os.path.join(os.path.expanduser("~"), ".cache", "3d-reel-dna", "earshot_sfx")
+        os.makedirs(d, exist_ok=True)
+        p = os.path.join(d, hashlib.sha1(key[1].encode()).hexdigest()[:12] + ".wav")
+        if not os.path.exists(p):
+            subprocess.run([exe, "make", key[1], "-o", p], capture_output=True)
+        return load_sfx(("file", p), base) if os.path.exists(p) else None
+    if key not in sfxlib.EFFECTS:
+        print(f"  unknown sfx '{key}' (see sfx.py --list, or use {{\"earshot\": \"description\"}})")
+        return None
+    return sfxlib.make(key)
 
 
 if __name__ == "__main__":
@@ -100,15 +131,16 @@ if __name__ == "__main__":
                 music *= 1 - env * (1 - gain(-a.duck_db))
     fx = np.zeros(n, np.float32)
     cache = {}
+    base = os.path.dirname(os.path.abspath(a.storyboard))
     for t, name, g in sfx_events(sb):
-        if name not in sfxlib.EFFECTS:
-            print(f"  unknown sfx '{name}' (see sfx.py --list)")
-            continue
         if name not in cache:
-            cache[name] = sfxlib.make(name)
+            cache[name] = load_sfx(name, base)
+        if cache[name] is None:
+            continue
         place(fx, cache[name], t, g * gain(a.sfx_db))
     mixbus = voice + music + fx
-    mixbus = np.tanh(mixbus * 1.1) * 0.95
+    # soft limiter; 0.89 keeps the true peak under about -1 dBTP so platforms' encoders don't distort it
+    mixbus = np.tanh(mixbus * 1.1) * 0.89
     with tempfile.TemporaryDirectory() as td:
         wav = os.path.join(td, "mix.wav")
         write_wav(wav, mixbus)

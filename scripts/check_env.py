@@ -33,6 +33,15 @@ for mod, pkg, why in (("kokoro_onnx", "kokoro-onnx", "best free voices (Kokoro)"
         print(f"  ✓ {pkg} ({why})")
     except ImportError:
         print(f"  · {pkg} not installed ({why})  ->  python -m pip install {pkg}")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from tts import openvoice_python
+    import hear
+    ov, ears = openvoice_python(), hear.earshot_exe()
+except Exception:
+    ov = ears = None
+print(f"  {'✓' if ov else '·'} OpenVoice voices: {'installed' if ov else 'missing  ->  python scripts/setup_voices.py'}")
+print(f"  {'✓' if ears else '·'} earshot (hear.py): {'installed' if ears else 'missing  ->  python scripts/setup_voices.py'}")
 blender = shutil.which("blender") or os.environ.get("BLENDER")
 mpfb = os.path.isdir(os.path.expanduser("~/.config/blender")) and any(
     "mpfb" in d for _, ds, _ in os.walk(os.path.expanduser("~/.config/blender")) for d in ds)

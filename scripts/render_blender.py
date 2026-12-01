@@ -23,7 +23,12 @@ Explainer kit (see references/explainer.md):
 
 Usage:
   python render_blender.py storyboard.json out.mp4 [--words voice_words.json] [--cover 1.0]
-         [--engine eevee|cycles] [--samples N] [--preview] [--frame T] [--jobs 2]
+         [--quality draft|fast|final] [--samples N] [--res 0.5] [--render-fps 15] [--frame T]
+
+Speed: --quality fast (the default) renders at half resolution with 8 denoised samples and 15 rendered
+frames per second (each held for two video frames): about 3-5 s per frame on a 4-core CPU, so a 30 s
+short takes about half an hour. draft is about twice as fast again for checking timing; final is
+sharper and fully smooth but about 6-8x slower. --gpu makes any of them many times faster.
 Needs Blender 4.2+ (blender.org). Set BLENDER=/path/to/blender if it isn't on PATH.
 EEVEE is fast with a GPU; on a machine without one, cycles is often as fast and looks better.
 """
@@ -42,6 +47,14 @@ import assets
 from common import load_json, build_timeline, scene_at, draw_overlay_actor, render_main, hex2rgb, font, ease, clamp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Render presets. Measured on a 4-core CPU, 1080x1920 output: final ~25 s/frame, fast ~4 s, draft ~1.5 s.
+# Half resolution + OpenImageDenoise looks almost the same as full resolution once upscaled for a phone.
+QUALITY = {
+    "draft": {"res": 0.4, "samples": 4, "eevee": 8, "fps": 12},
+    "fast": {"res": 0.5, "samples": 8, "eevee": 16, "fps": 15},
+    "final": {"res": 0.667, "samples": 16, "eevee": 32, "fps": None},
+}
 
 
 def find_blender(explicit=None):
@@ -202,18 +215,22 @@ def main():
     ap.add_argument("--words")
     ap.add_argument("--cover", type=float)
     ap.add_argument("--engine", default="cycles", choices=["eevee", "cycles"])
+    ap.add_argument("--quality", default="fast", choices=list(QUALITY),
+                    help="draft (check timing), fast (default, good for posting), final (sharpest, slowest)")
     ap.add_argument("--samples", type=int)
-    ap.add_argument("--preview", action="store_true", help="half resolution, 12 fps, fewer samples")
+    ap.add_argument("--preview", action="store_true", help="half-size video at 12 fps (quick look)")
     ap.add_argument("--frame", type=float, help="render one still at this time to OUT")
-    ap.add_argument("--jobs", type=int, default=1, help="parallel Blender processes (split frames)")
+    ap.add_argument("--jobs", type=int, default=1, help="parallel Blender processes (split frames); only helps with several GPUs, a CPU render already uses every core")
     ap.add_argument("--frames-dir", help="keep rendered frames here (lets you resume)")
     ap.add_argument("--blender")
-    ap.add_argument("--render-fps", type=int, help="animate on twos: render fewer frames (e.g. 15) and hold each one")
+    ap.add_argument("--render-fps", type=int, help="render this many frames per second and hold each one (preset: 12/15/full)")
     ap.add_argument("--fast", action="store_true", help="lighter geometry (subdivision level 1)")
     ap.add_argument("--allow-stylized", action="store_true", help="if MPFB is missing, use stylised humans instead of failing")
     ap.add_argument("--gpu", action="store_true", help="render on the graphics card (NVIDIA, AMD, Apple, Intel) if Blender finds one")
-    ap.add_argument("--res", type=float, default=1.0, help="render resolution scale, upscaled afterwards (e.g. 0.67)")
+    ap.add_argument("--res", type=float, help="render resolution scale, upscaled afterwards (preset: 0.4/0.5/0.667)")
     a = ap.parse_args()
+    q = QUALITY[a.quality]
+    a.res = a.res or q["res"]
 
     blender = find_blender(a.blender)
     sb = load_json(a.storyboard)
@@ -222,9 +239,15 @@ def main():
     if a.preview:
         W, H, fps = W // 2, H // 2, 12
     out_fps = fps
-    fps = a.render_fps or fps
+    if a.render_fps:
+        fps = min(fps, a.render_fps)
+    elif q["fps"] and q["fps"] < fps:
+        fps = fps / max(1, round(fps / q["fps"]))  # an even divisor (30 -> 15, 24 -> 12) so every frame is held equally
+        fps = int(fps) if fps == int(fps) else fps
+    if a.frame is not None:
+        fps = out_fps  # a still lands exactly on the requested time
     RW, RH = int(W * a.res) // 2 * 2, int(H * a.res) // 2 * 2
-    samples = a.samples or ((16 if a.preview else 48) if a.engine == "cycles" else (12 if a.preview else 32))
+    samples = a.samples or (q["samples"] if a.engine == "cycles" else q["eevee"])
     total = total_duration(sb, a.words)
     nframes = int(math.ceil(total * fps))
     frames_dir = a.frames_dir or tempfile.mkdtemp(prefix="rd_frames_")
@@ -246,6 +269,7 @@ def main():
         job = {"storyboard": job_sb, "words": os.path.abspath(a.words) if a.words else None,
                "frames_dir": os.path.abspath(frames_dir), "width": RW, "height": RH, "fps": fps,
                "engine": "CYCLES" if a.engine == "cycles" else "EEVEE", "samples": samples,
+               "quality": a.quality,
                "duration": total, "frame_start": f0, "frame_end": f1, "assets": asset_paths,
                "overwrite": a.frame is not None, "fast": a.fast, "gpu": a.gpu, "allow_stylized": a.allow_stylized}
         jp = os.path.join(frames_dir, f"job_{i}.json")

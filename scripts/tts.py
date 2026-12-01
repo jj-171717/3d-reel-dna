@@ -13,6 +13,11 @@ Cast (optional, JSON file or a storyboard.json with a "cast" key / character "vo
      "leo": {"voice": "joe", "fx": "radio"}}
 Speakers without a cast entry get distinct voices automatically (printed so you can keep them).
 
+Engines (--engine auto picks the first one installed): OpenVoice V2 (fast, realistic, every character
+a different timbre; python setup_voices.py), Chatterbox (most expressive, slow on a CPU), Kokoro/Piper.
+OpenVoice cast keys: "accent" us|uk|au|india|newest|es|fr|zh|jp|kr, "ref" (a voice sample to copy;
+otherwise the character's Kokoro "voice" is used as the sample), "tau" 0.2-0.5 (how strongly to copy).
+
 Voices: Kokoro ids (af_heart, am_michael, bm_george, blends like "af_heart*0.6+af_sky*0.4")
 or Piper names (narrator, joe, ...). Run voices.py list.
 
@@ -25,7 +30,7 @@ tagged with the speaker, for render --words and srt.py).
 Usage:
   python tts.py script.txt voice.wav [--voice narrator] [--speaker N] [--speed 1.0] [--pitch 0]
                 [--fx none] [--cast cast.json|storyboard.json] [--gap 0.18]
-                [--engine auto|piper|say|windows|espeak]
+                [--engine auto|openvoice|chatterbox|kokoro|piper|say|windows|espeak]
 """
 import argparse
 import json
@@ -191,6 +196,69 @@ def chatterbox_batch(lines, cast, energy, td):
     return {i: l["out"] for i, l in enumerate(job["lines"])}
 
 
+# ---------------------------------------------------------------- OpenVoice V2 (fast and realistic)
+
+OV_DIR = os.path.join(os.path.expanduser("~"), ".cache", "3d-reel-dna", "openvoice")
+OV_CKPT = os.path.join(OV_DIR, "checkpoints_v2")
+# accent -> (MeloTTS language, base speaker)
+OV_ACCENTS = {"us": ("EN", "EN-US"), "uk": ("EN", "EN-BR"), "au": ("EN", "EN-AU"), "india": ("EN", "EN_INDIA"),
+              "default": ("EN", "EN-Default"), "newest": ("EN_NEWEST", "EN-Newest"), "es": ("ES", "ES"),
+              "fr": ("FR", "FR"), "zh": ("ZH", "ZH"), "jp": ("JP", "JP"), "kr": ("KR", "KR")}
+
+
+def openvoice_python():
+    """Python that can import OpenVoice and MeloTTS, with the V2 checkpoints downloaded."""
+    if not os.path.exists(os.path.join(OV_CKPT, "converter", "checkpoint.pth")):
+        return None
+    for c in (os.environ.get("OPENVOICE_PYTHON"), os.path.join(OV_DIR, "bin", "python"),
+              os.path.join(OV_DIR, "Scripts", "python.exe")):
+        if c and os.path.exists(c):
+            r = subprocess.run([c, "-c", "import openvoice, melo"], capture_output=True)
+            if r.returncode == 0:
+                return c
+    return None
+
+
+def ov_accent(c):
+    acc = (c.get("accent") or "").lower()
+    if acc in OV_ACCENTS:
+        return OV_ACCENTS[acc]
+    v = (c.get("voice") or "").split("*")[0]
+    return OV_ACCENTS["uk" if v[:1] == "b" and v[1:2] in ("f", "m") else "us"]
+
+
+def openvoice_batch(lines, cast, td):
+    py = openvoice_python()
+    if not py:
+        sys.exit("OpenVoice is not installed. Run: python3 scripts/setup_voices.py")
+    job = {"ckpt": OV_CKPT, "lines": []}
+    for i, ln in enumerate(lines):
+        c = cast[ln["spk"]]
+        lang, base = ov_accent(c)
+        ref = None
+        try:
+            ref = voice_reference(c)  # the user's sample, or the Kokoro voice as the timbre to copy
+        except Exception as ex:  # no Kokoro: speak in the base voice
+            print(f"  openvoice: no voice sample for {ln['spk']} ({ex}); using the {base} base voice")
+        job["lines"].append({"text": ln["text"], "lang": lang, "base": base, "ref": ref,
+                             "speed": float(c.get("speed", 1.0) or 1.0), "tau": float(c.get("tau", 0.3)),
+                             "out": os.path.join(td, f"ov{i}.wav")})
+    jp = os.path.join(td, "ov_job.json")
+    json.dump(job, open(jp, "w"))
+    print(f"  openvoice: generating {len(lines)} lines...", flush=True)
+    worker = os.path.join(os.path.dirname(os.path.abspath(__file__)), "openvoice_worker.py")
+    p = subprocess.Popen([py, worker, jp], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    tail = []
+    for line in p.stdout:
+        tail = (tail + [line])[-20:]
+        if line.startswith("OV_LINE"):
+            print("   ", line.strip()[3:], flush=True)
+    if p.wait() != 0:
+        sys.stderr.write("".join(tail))
+        sys.exit("OpenVoice failed (last lines above)")
+    return {i: l["out"] for i, l in enumerate(job["lines"])}
+
+
 def piper_ok():
     """True when a neural engine is available (Kokoro preferred, Piper fallback)."""
     for mod in ("kokoro_onnx", "piper"):
@@ -279,8 +347,8 @@ def main():
     ap.add_argument("--gap", type=float, default=0.2, help="seconds of silence between lines")
     ap.add_argument("--energy", type=float, default=0.4,
                     help="0 = flat read, 1 = very lively: excited lines (! ?!) get faster and higher, plus a punchy, bright vocal sound")
-    ap.add_argument("--engine", default="auto", choices=["auto", "chatterbox", "kokoro"] + list(ENGINES),
-                    help="auto = chatterbox if installed (most realistic), else kokoro/piper")
+    ap.add_argument("--engine", default="auto", choices=["auto", "openvoice", "chatterbox", "kokoro"] + list(ENGINES),
+                    help="auto = openvoice if installed (fast, realistic), else chatterbox, else kokoro/piper")
     a = ap.parse_args()
 
     if a.voice is None:
@@ -301,6 +369,8 @@ def main():
     engine = a.engine
     if engine == "kokoro":
         engine = "piper"  # the neural engine path handles Kokoro and Piper voices
+    if engine == "auto" and openvoice_python():
+        engine = "openvoice"
     if engine == "auto" and chatterbox_python():
         engine = "chatterbox"
     if engine == "auto":
@@ -310,13 +380,14 @@ def main():
                                                   (e == "espeak" and (shutil.which("espeak-ng") or shutil.which("espeak")))), None)
         if not engine:
             sys.exit("No TTS engine found. Install Piper (free): python -m pip install piper-tts")
-    if engine not in ("piper", "chatterbox") and len({c.get("voice") for c in cast.values()}) > 1:
+    if engine not in ("piper", "chatterbox", "openvoice") and len({c.get("voice") for c in cast.values()}) > 1:
         print(f"  note: engine '{engine}' has one voice; characters are told apart by pitch only")
 
     out_audio, meta, words, t = [], [], [], 0.25
     out_audio.append(np.zeros(int(SR * 0.25), np.float32))
     with tempfile.TemporaryDirectory() as td:
-        pre = chatterbox_batch(lines, cast, a.energy, td) if engine == "chatterbox" else {}
+        pre = (chatterbox_batch(lines, cast, a.energy, td) if engine == "chatterbox" else
+               openvoice_batch(lines, cast, td) if engine == "openvoice" else {})
         for i, ln in enumerate(lines):
             c = cast[ln["spk"]]
             p = os.path.join(td, f"l{i}.wav")
@@ -336,6 +407,9 @@ def main():
                 sp = float(c.get("speed", 1.0) or 1.0)
                 if abs(sp - 1.0) > 0.01:
                     x = ffmpeg_filter(x, f"atempo={max(0.5, min(2.0, sp)):.3f}")
+            elif engine == "openvoice":
+                # speed was applied by MeloTTS; excited lines still get the small pitch lift above
+                x = trim(read_audio(pre[i]))
             else:
                 if engine != "piper" and ln["spk"] != "narrator" and not c.get("pitch"):
                     pitch = [3, -3, 5, -5, 2, -2][sum(map(ord, ln["spk"])) % 6]

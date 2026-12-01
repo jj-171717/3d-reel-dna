@@ -2696,7 +2696,6 @@ def setup_render():
                 print("RD_GPU unavailable:", ex, flush=True)
         scene.cycles.samples = JOB.get("samples", 48)
         scene.cycles.use_denoising = True
-        scene.cycles.max_bounces = 6
         scene.cycles.use_adaptive_sampling = True
         scene.cycles.adaptive_threshold = 0.05
         scene.cycles.max_bounces = 4
@@ -2707,7 +2706,13 @@ def setup_render():
         scene.cycles.caustics_refractive = False
         scene.cycles.denoiser = "OPENIMAGEDENOISE"
         scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-        scene.cycles.denoising_prefilter = "ACCURATE"
+        # fast/draft: cheaper denoise prefilter and no light tree (our scenes have few lights): ~30 % faster
+        scene.cycles.denoising_prefilter = "ACCURATE" if JOB.get("quality") == "final" else "FAST"
+        try:
+            scene.cycles.denoising_quality = "HIGH" if JOB.get("quality") == "final" else "BALANCED"
+        except (AttributeError, TypeError):
+            pass
+        scene.cycles.use_light_tree = False
         scene.render.use_persistent_data = True
         scene.cycles.texture_limit_render = "1024"
     else:

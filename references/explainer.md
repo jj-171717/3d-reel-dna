@@ -91,7 +91,7 @@ Labels are a `render_blender.py` feature. `render2d.py` / `render3d.py` skip the
 
 ## Checklist before the full render
 
-1. Stills at the moment each label appears: `--frame T --res 0.4 --samples 8`. Labels readable and not covering the subject? Object fully in frame?
+1. Stills at the moment each label appears: `--frame T --quality draft`. Labels readable and not covering the subject? Object fully in frame?
 2. Every label word is spoken in that scene's voice line.
 3. Numbers on screen match the sources.
-4. Glass/x-ray/cell scenes are the noisiest: if they sparkle, raise `--samples` to 16 for the final.
+4. Glass/x-ray/cell scenes are the noisiest: if they sparkle, add `--samples 16` (or use `--quality final`).
