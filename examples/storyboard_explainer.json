@@ -1,0 +1,50 @@
+{
+  "style": "3d",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "auto_sfx": true,
+  "captions": {"enabled": true, "y": 0.7, "max_words": 3},
+  "scenes": [
+    {"dur": 2.5, "env": "space", "transition": "zoom", "camera": {"move": "push_in", "amount": 0.3, "focus": "earth", "dist": 7, "height": 1.6, "fov": 35},
+     "actors": [
+       {"type": "prop", "id": "earth", "shape": "planet", "planet": "earth", "pos": [0, 0], "y": 0, "size": 3.0},
+       {"type": "prop", "id": "moon", "shape": "planet", "planet": "moon", "pos": [2.4, -2], "y": 2.2, "size": 0.6},
+       {"type": "text", "text": "WHAT'S INSIDE EARTH?", "pos": [0.5, 0.17], "size": 0.075, "anim": "pop"}
+     ]},
+    {"dur": 4.0, "env": "space", "transition": "flash", "camera": {"move": "orbit", "amount": 0.2, "focus": "earth", "dist": 8.5, "height": 3.0, "yaw": 0, "fov": 35},
+     "actors": [
+       {"type": "prop", "id": "earth", "shape": "planet", "planet": "earth", "cutaway": true, "labels": true, "label_delay": 0.5, "pos": [0, 0], "size": 3.0}
+     ]},
+    {"dur": 3.5, "env": "lab", "transition": "whip", "camera": {"move": "path", "focus": "water", "keys": [{"at": 0, "dist": 5.5, "yaw": -25}, {"at": 3.5, "dist": 3.6, "yaw": 20}]},
+     "actors": [
+       {"type": "prop", "id": "water", "shape": "molecule", "preset": "h2o", "pos": [0, 0], "y": 0.6, "size": 1.6, "anim": "reveal", "labels": true},
+       {"type": "text", "text": "H₂O", "pos": [0.5, 0.17], "size": 0.09, "anim": "pop"}
+     ]},
+    {"dur": 3.0, "env": "dark", "accent": "#7B2FF7", "camera": {"move": "push_in", "amount": 0.25, "focus": "atom", "dist": 4.5, "height": 1.7},
+     "actors": [
+       {"type": "prop", "id": "atom", "shape": "atom", "electrons": 6, "pos": [0, 0], "y": 0.5, "size": 2.0, "labels": true}
+     ]},
+    {"dur": 3.0, "env": "lab", "camera": {"move": "drift", "target": [0, 0.9, 0], "dist": 5.6, "height": 1.6},
+     "actors": [
+       {"type": "prop", "id": "chart", "shape": "bars", "values": [2, 4, 7, 11], "labels": ["1990", "2000", "2010", "2020"], "colors": ["#4CC9F0", "#4895EF", "#4361EE", "#F72585"], "pos": [0, 0], "size": 2.0}
+     ]},
+    {"dur": 3.0, "env": "dark", "rim_color": "#FFB347", "camera": {"move": "push_in", "amount": 0.2, "target": [0, 0.95, 0], "dist": 5.0, "height": 1.3},
+     "actors": [
+       {"type": "prop", "id": "g1", "shape": "gear", "teeth": 18, "rpm": 12, "pos": [-0.45, 0], "y": 0.3, "size": 1.2},
+       {"type": "prop", "id": "g2", "shape": "gear", "teeth": 12, "rpm": 18, "dir": -1, "phase": 15, "pos": [0.42, 0], "y": 0.5, "size": 0.82, "material": "copper"},
+       {"type": "prop", "id": "push", "shape": "arrow", "dir": [0, 1, 0], "pos": [0.42, 0.3], "y": 1.0, "size": 0.5, "start": 1.0},
+       {"type": "label", "text": "1.5x faster", "target": "push", "at": [0, 0.3, 0], "start": 1.4, "offset": [0.06, -0.04]},
+       {"type": "label", "text": "18 teeth", "target": "g1", "at": [-0.3, 0.3, 0], "start": 0.4},
+       {"type": "label", "text": "12 teeth", "target": "g2", "at": [0.2, 0.2, 0], "start": 0.8}
+     ]},
+    {"dur": 3.0, "env": "lab", "camera": {"move": "orbit", "amount": 0.3, "target": [0, 1.1, 0], "dist": 4.4, "height": 1.4},
+     "actors": [
+       {"type": "prop", "id": "dna", "shape": "dna", "pos": [0, 0], "y": 0.1, "size": 2.0, "labels": true}
+     ]},
+    {"dur": 3.0, "env": "lab", "transition": "zoom", "camera": {"move": "push_in", "amount": 0.25, "focus": "cell", "dist": 4.8, "height": 1.6},
+     "actors": [
+       {"type": "prop", "id": "cell", "shape": "cell", "pos": [0, 0], "y": 0.3, "size": 1.6, "labels": true, "label_delay": 0.3}
+     ]}
+  ]
+}

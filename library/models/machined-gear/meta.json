@@ -1,0 +1,32 @@
+{
+  "slug": "machined-gear",
+  "name": "Machined spur gear",
+  "author": "3D-reel-DNA",
+  "license": "CC0-1.0",
+  "tags": [
+    "machine",
+    "metal",
+    "gear",
+    "engineering"
+  ],
+  "description": "18-tooth steel spur gear with chamfers, lightening holes and a keyed hub.",
+  "created": "2026-12-01",
+  "files": [
+    "model.blend",
+    "model.blend1",
+    "model.glb",
+    "preview.jpg"
+  ],
+  "source": {
+    "made_with": "3d-reel-dna storyboard",
+    "prop": {
+      "type": "prop",
+      "shape": "gear",
+      "teeth": 18,
+      "rpm": 12,
+      "y": 0.3,
+      "size": 1.2
+    }
+  },
+  "parts": 2
+}

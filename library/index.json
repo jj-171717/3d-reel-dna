@@ -1,0 +1,182 @@
+{
+  "updated": "2026-12-01",
+  "models": [
+    {
+      "slug": "animal-cell-cutaway",
+      "name": "Animal cell cutaway",
+      "author": "3D-reel-DNA",
+      "license": "CC0-1.0",
+      "tags": [
+        "biology",
+        "cell",
+        "anatomy"
+      ],
+      "description": "Animal cell with a cut-away wedge: membrane, cytoplasm, nucleus, mitochondria, ribosomes.",
+      "created": "2026-12-01",
+      "files": [
+        "model.blend",
+        "model.glb",
+        "preview.jpg"
+      ],
+      "source": {
+        "made_with": "3d-reel-dna storyboard",
+        "prop": {
+          "type": "prop",
+          "shape": "cell",
+          "y": 0.3,
+          "size": 1.6
+        }
+      },
+      "parts": 101
+    },
+    {
+      "slug": "carbon-atom",
+      "name": "Carbon atom",
+      "author": "3D-reel-DNA",
+      "license": "CC0-1.0",
+      "tags": [
+        "chemistry",
+        "physics",
+        "atom"
+      ],
+      "description": "Bohr-style carbon atom: 6 protons, 6 neutrons, 6 electrons on two shells.",
+      "created": "2026-12-01",
+      "files": [
+        "model.blend",
+        "model.glb",
+        "preview.jpg"
+      ],
+      "source": {
+        "made_with": "3d-reel-dna storyboard",
+        "prop": {
+          "type": "prop",
+          "shape": "atom",
+          "electrons": 6,
+          "y": 0.5,
+          "size": 2.0
+        }
+      },
+      "parts": 20
+    },
+    {
+      "slug": "dna-double-helix",
+      "name": "DNA double helix",
+      "author": "3D-reel-DNA",
+      "license": "CC0-1.0",
+      "tags": [
+        "biology",
+        "dna",
+        "genetics"
+      ],
+      "description": "Two turns of DNA with sugar-phosphate backbones and colour-coded base pairs.",
+      "created": "2026-12-01",
+      "files": [
+        "model.blend",
+        "model.glb",
+        "preview.jpg"
+      ],
+      "source": {
+        "made_with": "3d-reel-dna storyboard",
+        "prop": {
+          "type": "prop",
+          "shape": "dna",
+          "y": 0.1,
+          "size": 2.0
+        }
+      },
+      "parts": 120
+    },
+    {
+      "slug": "earth-cutaway",
+      "name": "Earth cutaway",
+      "author": "3D-reel-DNA",
+      "license": "CC0-1.0",
+      "tags": [
+        "space",
+        "planet",
+        "earth",
+        "geology"
+      ],
+      "description": "Earth with a wedge removed showing crust, mantle, outer core and inner core.",
+      "created": "2026-12-01",
+      "files": [
+        "model.blend",
+        "model.glb",
+        "preview.jpg"
+      ],
+      "source": {
+        "made_with": "3d-reel-dna storyboard",
+        "prop": {
+          "type": "prop",
+          "shape": "planet",
+          "planet": "earth",
+          "y": 0,
+          "size": 3.0
+        }
+      },
+      "parts": 4
+    },
+    {
+      "slug": "machined-gear",
+      "name": "Machined spur gear",
+      "author": "3D-reel-DNA",
+      "license": "CC0-1.0",
+      "tags": [
+        "machine",
+        "metal",
+        "gear",
+        "engineering"
+      ],
+      "description": "18-tooth steel spur gear with chamfers, lightening holes and a keyed hub.",
+      "created": "2026-12-01",
+      "files": [
+        "model.blend",
+        "model.blend1",
+        "model.glb",
+        "preview.jpg"
+      ],
+      "source": {
+        "made_with": "3d-reel-dna storyboard",
+        "prop": {
+          "type": "prop",
+          "shape": "gear",
+          "teeth": 18,
+          "rpm": 12,
+          "y": 0.3,
+          "size": 1.2
+        }
+      },
+      "parts": 2
+    },
+    {
+      "slug": "water-molecule",
+      "name": "Water molecule (H2O)",
+      "author": "3D-reel-DNA",
+      "license": "CC0-1.0",
+      "tags": [
+        "chemistry",
+        "molecule",
+        "water"
+      ],
+      "description": "Ball-and-stick water molecule with CPK colours.",
+      "created": "2026-12-01",
+      "files": [
+        "model.blend",
+        "model.glb",
+        "preview.jpg"
+      ],
+      "source": {
+        "made_with": "3d-reel-dna storyboard",
+        "prop": {
+          "type": "prop",
+          "shape": "molecule",
+          "preset": "h2o",
+          "y": 0.6,
+          "size": 1.6,
+          "anim": "reveal"
+        }
+      },
+      "parts": 5
+    }
+  ]
+}

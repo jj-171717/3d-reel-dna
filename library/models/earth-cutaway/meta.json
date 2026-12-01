@@ -1,0 +1,30 @@
+{
+  "slug": "earth-cutaway",
+  "name": "Earth cutaway",
+  "author": "3D-reel-DNA",
+  "license": "CC0-1.0",
+  "tags": [
+    "space",
+    "planet",
+    "earth",
+    "geology"
+  ],
+  "description": "Earth with a wedge removed showing crust, mantle, outer core and inner core.",
+  "created": "2026-12-01",
+  "files": [
+    "model.blend",
+    "model.glb",
+    "preview.jpg"
+  ],
+  "source": {
+    "made_with": "3d-reel-dna storyboard",
+    "prop": {
+      "type": "prop",
+      "shape": "planet",
+      "planet": "earth",
+      "y": 0,
+      "size": 3.0
+    }
+  },
+  "parts": 4
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "animal-cell-cutaway",
+  "name": "Animal cell cutaway",
+  "author": "3D-reel-DNA",
+  "license": "CC0-1.0",
+  "tags": [
+    "biology",
+    "cell",
+    "anatomy"
+  ],
+  "description": "Animal cell with a cut-away wedge: membrane, cytoplasm, nucleus, mitochondria, ribosomes.",
+  "created": "2026-12-01",
+  "files": [
+    "model.blend",
+    "model.glb",
+    "preview.jpg"
+  ],
+  "source": {
+    "made_with": "3d-reel-dna storyboard",
+    "prop": {
+      "type": "prop",
+      "shape": "cell",
+      "y": 0.3,
+      "size": 1.6
+    }
+  },
+  "parts": 101
+}

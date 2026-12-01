@@ -1,0 +1,160 @@
+{
+ "style": "2d",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "captions": {
+  "y": 0.8,
+  "highlight": "#FFD23F",
+  "speaker_colors": {
+   "hero": "#8EECF5",
+   "pal": "#FFB4A2"
+  }
+ },
+ "scenes": [
+  {
+   "dur": 2.5,
+   "bg": [
+    "#FFB703",
+    "#FB8500"
+   ],
+   "ground": {
+    "y": 0.72,
+    "color": "#8E5B2E"
+   },
+   "camera": {
+    "move": "push_in",
+    "amount": 0.2
+   },
+   "transition": "zoom",
+   "actors": [
+    {
+     "type": "character",
+     "id": "hero",
+     "pos": [
+      0.4,
+      0.72
+     ],
+     "color": "#219EBC",
+     "hair": "#3D2C2E",
+     "expr": "shock",
+     "anim": "idle",
+     "say": "No way!",
+     "voice": {
+      "voice": "joe",
+      "speed": 1.1
+     }
+    },
+    {
+     "type": "prop",
+     "shape": "star",
+     "pos": [
+      0.78,
+      0.35
+     ],
+     "size": 0.15,
+     "color": "#FFF3B0",
+     "anim": "spin"
+    },
+    {
+     "type": "prop",
+     "shape": "heart",
+     "pos": [
+      0.2,
+      0.3
+     ],
+     "size": 0.1,
+     "color": "#E63946",
+     "anim": "float"
+    },
+    {
+     "type": "text",
+     "text": "DID YOU KNOW?",
+     "pos": [
+      0.5,
+      0.13
+     ],
+     "size": 0.09,
+     "anim": "pop",
+     "box": "#E63946"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "riser",
+     "at": 0.5
+    }
+   ]
+  },
+  {
+   "dur": 4.7,
+   "bg": "#023047",
+   "ground": {
+    "y": 0.75,
+    "color": "#126782"
+   },
+   "transition": "whip",
+   "camera": {
+    "move": "shake",
+    "amount": 0.3
+   },
+   "actors": [
+    {
+     "type": "character",
+     "id": "hero",
+     "pos": [
+      0.2,
+      0.75
+     ],
+     "to": [
+      0.55,
+      0.75
+     ],
+     "color": "#219EBC",
+     "expr": "happy",
+     "anim": "walk",
+     "face": "right",
+     "voice": {
+      "voice": "joe",
+      "speed": 1.1
+     }
+    },
+    {
+     "type": "character",
+     "id": "pal",
+     "pos": [
+      0.8,
+      0.75
+     ],
+     "color": "#FB8500",
+     "expr": "angry",
+     "anim": "shake",
+     "face": "left",
+     "voice": {
+      "voice": "cast_us",
+      "speaker": 220,
+      "fx": "robot"
+     }
+    },
+    {
+     "type": "prop",
+     "shape": "arrow",
+     "pos": [
+      0.5,
+      0.35
+     ],
+     "size": 0.2,
+     "color": "#FFB703",
+     "rot": 90,
+     "anim": "float"
+    }
+   ]
+  }
+ ],
+ "auto_sfx": true,
+ "cast": {
+  "narrator": {
+   "voice": "narrator"
+  }
+ }
+}

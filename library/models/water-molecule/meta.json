@@ -1,0 +1,30 @@
+{
+  "slug": "water-molecule",
+  "name": "Water molecule (H2O)",
+  "author": "3D-reel-DNA",
+  "license": "CC0-1.0",
+  "tags": [
+    "chemistry",
+    "molecule",
+    "water"
+  ],
+  "description": "Ball-and-stick water molecule with CPK colours.",
+  "created": "2026-12-01",
+  "files": [
+    "model.blend",
+    "model.glb",
+    "preview.jpg"
+  ],
+  "source": {
+    "made_with": "3d-reel-dna storyboard",
+    "prop": {
+      "type": "prop",
+      "shape": "molecule",
+      "preset": "h2o",
+      "y": 0.6,
+      "size": 1.6,
+      "anim": "reveal"
+    }
+  },
+  "parts": 5
+}

@@ -1,0 +1,29 @@
+{
+  "slug": "carbon-atom",
+  "name": "Carbon atom",
+  "author": "3D-reel-DNA",
+  "license": "CC0-1.0",
+  "tags": [
+    "chemistry",
+    "physics",
+    "atom"
+  ],
+  "description": "Bohr-style carbon atom: 6 protons, 6 neutrons, 6 electrons on two shells.",
+  "created": "2026-12-01",
+  "files": [
+    "model.blend",
+    "model.glb",
+    "preview.jpg"
+  ],
+  "source": {
+    "made_with": "3d-reel-dna storyboard",
+    "prop": {
+      "type": "prop",
+      "shape": "atom",
+      "electrons": 6,
+      "y": 0.5,
+      "size": 2.0
+    }
+  },
+  "parts": 20
+}

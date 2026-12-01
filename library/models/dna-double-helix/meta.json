@@ -1,0 +1,28 @@
+{
+  "slug": "dna-double-helix",
+  "name": "DNA double helix",
+  "author": "3D-reel-DNA",
+  "license": "CC0-1.0",
+  "tags": [
+    "biology",
+    "dna",
+    "genetics"
+  ],
+  "description": "Two turns of DNA with sugar-phosphate backbones and colour-coded base pairs.",
+  "created": "2026-12-01",
+  "files": [
+    "model.blend",
+    "model.glb",
+    "preview.jpg"
+  ],
+  "source": {
+    "made_with": "3d-reel-dna storyboard",
+    "prop": {
+      "type": "prop",
+      "shape": "dna",
+      "y": 0.1,
+      "size": 2.0
+    }
+  },
+  "parts": 120
+}
